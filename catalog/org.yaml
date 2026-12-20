@@ -1,0 +1,9 @@
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: varuny-109
+spec:
+  profile:
+    displayName: Varun Y
+    email: 323688847+VarunY-109@users.noreply.github.com
+  memberOf: []

@@ -420,6 +420,20 @@ catalog:
       rules:
         - allow: [Template]
 
+    # My GitHub repositories
+    - type: url
+      target: https://github.com/VarunY-109/BackstageAgentBuilder/blob/main/catalog-info.yaml
+    - type: url
+      target: https://github.com/VarunY-109/BackstageAgentBuilder/blob/main/catalog/org.yaml
+      rules:
+        - allow: [User, Group]
+    - type: url
+      target: https://github.com/VarunY-109/TimesFMSmartBand/blob/main/catalog-info.yaml
+    - type: url
+      target: https://github.com/VarunY-109/improved-broccoli/blob/main/catalog-info.yaml
+    - type: url
+      target: https://github.com/VarunY-109/Agent-Dev-Kit-google/blob/main/catalog-info.yaml
+
 scaffolder:
   auditor:
     taskParameterMaxLength: 256
