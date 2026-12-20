@@ -1,0 +1,202 @@
+openapi: 3.0.3
+info:
+  title: Backstage Portal API
+  version: 1.0.0
+  description: |
+    Core local Backstage backend endpoints used by the portal: catalog entities,
+    refresh, guest and GitHub authentication, search, and TechDocs.
+servers:
+  - url: http://localhost:7007
+    description: Local Backstage backend
+security:
+  - bearerAuth: []
+tags:
+  - name: Catalog
+  - name: Auth
+  - name: Search
+  - name: TechDocs
+paths:
+  /api/catalog/entities:
+    get:
+      tags: [Catalog]
+      summary: List catalog entities
+      parameters:
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Catalog filter expression, e.g. kind=component
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Array of catalog entities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Entity'
+  /api/catalog/entities/by-name/{kind}/{namespace}/{name}:
+    get:
+      tags: [Catalog]
+      summary: Fetch a single entity by reference
+      parameters:
+        - $ref: '#/components/parameters/Kind'
+        - $ref: '#/components/parameters/Namespace'
+        - $ref: '#/components/parameters/Name'
+      responses:
+        '200':
+          description: Catalog entity
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Entity'
+        '404':
+          $ref: '#/components/responses/Error'
+  /api/catalog/refresh:
+    post:
+      tags: [Catalog]
+      summary: Trigger a refresh of a location or entity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                entityRef:
+                  type: string
+                  example: location:default/generated-abc123
+      responses:
+        '200':
+          description: Refresh initiated
+  /api/auth/guest/refresh:
+    post:
+      tags: [Auth]
+      summary: Sign in as the guest user and issue a Backstage token
+      security: []
+      responses:
+        '200':
+          description: Guest Backstage identity
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  backstageIdentity:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      identity:
+                        type: object
+  /api/auth/github/start:
+    get:
+      tags: [Auth]
+      summary: Start the GitHub OAuth authorization redirect
+      security: []
+      parameters:
+        - name: env
+          in: query
+          required: true
+          schema:
+            type: string
+            default: development
+        - name: scope
+          in: query
+          required: false
+          schema:
+            type: string
+            default: read:user user:email
+      responses:
+        '302':
+          description: Redirect to github.com/login/oauth/authorize
+  /api/search/query:
+    get:
+      tags: [Search]
+      summary: Search across catalog entities, TechDocs, and tools
+      parameters:
+        - name: term
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Search results
+  /api/techdocs/static/docs/{namespace}/{kind}/{name}/{path}:
+    get:
+      tags: [TechDocs]
+      summary: Fetch generated TechDocs HTML for an entity
+      parameters:
+        - $ref: '#/components/parameters/Namespace'
+        - $ref: '#/components/parameters/Kind'
+        - $ref: '#/components/parameters/Name'
+        - name: path
+          in: path
+          required: true
+          schema:
+            type: string
+            example: index.html
+      responses:
+        '200':
+          description: Generated documentation asset
+        '404':
+          $ref: '#/components/responses/Error'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Backstage token
+  parameters:
+    Kind:
+      name: kind
+      in: path
+      required: true
+      schema:
+        type: string
+    Namespace:
+      name: namespace
+      in: path
+      required: true
+      schema:
+        type: string
+        default: default
+    Name:
+      name: name
+      in: path
+      required: true
+      schema:
+        type: string
+  responses:
+    Error:
+      description: Error response
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+  schemas:
+    Entity:
+      type: object
+      properties:
+        apiVersion:
+          type: string
+        kind:
+          type: string
+        metadata:
+          type: object
+        spec:
+          type: object
+        relations:
+          type: array
+          items:
+            type: object

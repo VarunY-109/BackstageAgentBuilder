@@ -1,0 +1,11 @@
+site_name: Backstage Agent Builder
+site_description: Local Backstage developer portal with SQLite, GitHub sign-in, TechDocs, and a personal software catalog.
+repo_url: https://github.com/VarunY-109/BackstageAgentBuilder
+edit_uri: edit/main/techdocs/docs
+nav:
+  - Home: index.md
+  - Architecture: architecture.md
+  - Using the Catalog: catalog-guide.md
+  - Local Development: local-dev.md
+plugins:
+  - techdocs-core

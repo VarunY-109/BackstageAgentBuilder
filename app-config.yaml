@@ -434,6 +434,14 @@ catalog:
     - type: url
       target: https://github.com/VarunY-109/Agent-Dev-Kit-google/blob/main/catalog-info.yaml
 
+    # API, System, and Resource entities for the app repos
+    - type: url
+      target: https://github.com/VarunY-109/BackstageAgentBuilder/blob/main/catalog/entities.yaml
+    - type: url
+      target: https://github.com/VarunY-109/improved-broccoli/blob/main/catalog/entities.yaml
+    - type: url
+      target: https://github.com/VarunY-109/TimesFMSmartBand/blob/main/catalog/entities.yaml
+
 scaffolder:
   auditor:
     taskParameterMaxLength: 256

@@ -1,0 +1,79 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: backstage-portal
+  description: The Backstage developer portal that hosts the software catalog, TechDocs, search, and templates.
+  tags:
+    - backstage
+    - developer-portal
+spec:
+  type: product
+  owner: user:default/varuny-109
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: backstage-sqlite
+  description: Local SQLite databases under packages/backend/data/sqlite (better-sqlite3) for auth, catalog, scaffolder, search, and TechDocs.
+  tags:
+    - sqlite
+    - database
+    - local
+spec:
+  type: database
+  owner: user:default/varuny-109
+  system: backstage-portal
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: github-api
+  description: GitHub OAuth and REST APIs used for sign-in, catalog ingestion, and (with a PAT) scaffolder repository operations.
+  links:
+    - title: GitHub REST API
+      url: https://docs.github.com/rest
+  tags:
+    - github
+    - oauth
+    - external-api
+spec:
+  type: external-service
+  owner: user:default/varuny-109
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: mkdocs
+  description: MkDocs with the techdocs-core plugin, used by the local TechDocs generator (no Docker required).
+  links:
+    - title: MkDocs
+      url: https://www.mkdocs.org/
+  tags:
+    - mkdocs
+    - documentation
+    - tool
+spec:
+  type: tool
+  owner: user:default/varuny-109
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: backstage-portal-api
+  description: Local Backstage backend REST API for the software catalog, authentication, search, and TechDocs.
+  annotations:
+    github.com/project-slug: VarunY-109/BackstageAgentBuilder
+  links:
+    - title: OpenAPI Specification
+      url: https://github.com/VarunY-109/BackstageAgentBuilder/blob/main/catalog/openapi.yaml
+  tags:
+    - rest
+    - openapi
+    - backstage
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: user:default/varuny-109
+  system: backstage-portal
+  definition:
+    $text: ./openapi.yaml

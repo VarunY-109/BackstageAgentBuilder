@@ -2,18 +2,32 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: backstage-agent-builder
-  description: Customized Backstage developer portal running locally with SQLite, GitHub sign-in, and this Software Catalog.
+  description: Customized Backstage developer portal running locally with SQLite, GitHub sign-in, TechDocs, and this Software Catalog.
   annotations:
     github.com/project-slug: VarunY-109/BackstageAgentBuilder
+    backstage.io/techdocs-ref: dir:./techdocs
   links:
     - title: GitHub Repository
       url: https://github.com/VarunY-109/BackstageAgentBuilder
+    - title: Local Portal
+      url: http://localhost:3000
+    - title: Documentation Source
+      url: https://github.com/VarunY-109/BackstageAgentBuilder/tree/main/techdocs/docs
   tags:
     - backstage
     - developer-portal
     - typescript
     - react
+    - sqlite
+    - github-oauth
 spec:
   type: website
   lifecycle: experimental
   owner: user:default/varuny-109
+  system: backstage-portal
+  providesApis:
+    - backstage-portal-api
+  dependsOn:
+    - resource:default/backstage-sqlite
+    - resource:default/github-api
+    - resource:default/mkdocs
