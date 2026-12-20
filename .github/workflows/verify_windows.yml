@@ -1,0 +1,78 @@
+name: Verify Master Branch on Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+  pull_request:
+    paths:
+      - '.github/workflows/verify_windows.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: matrix
+        uses: ./.github/actions/node-matrix
+
+  build:
+    runs-on: windows-2025
+
+    needs: config
+
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.config.outputs.matrix) }}
+
+    env:
+      CI: true
+      NODE_OPTIONS: --max-old-space-size=8192 --experimental-vm-modules
+      INTEGRATION_TEST_GITHUB_TOKEN: ${{ secrets.INTEGRATION_TEST_GITHUB_TOKEN }}
+      INTEGRATION_TEST_GITLAB_TOKEN: ${{ secrets.INTEGRATION_TEST_GITLAB_TOKEN }}
+      INTEGRATION_TEST_BITBUCKET_TOKEN: ${{ secrets.INTEGRATION_TEST_BITBUCKET_TOKEN }}
+      INTEGRATION_TEST_AZURE_TOKEN: ${{ secrets.INTEGRATION_TEST_AZURE_TOKEN }}
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+
+      - name: use node.js ${{ matrix.label }}
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ${{ matrix.node-version-file }}
+          registry-url: https://registry.npmjs.org/ # Needed for auth
+
+      # Windows file operation slowness means there's no point caching this
+      - name: yarn install
+        run: yarn install --immutable
+
+      - name: lint
+        run: yarn backstage-cli repo run lint --success-cache
+
+      - name: type checking and declarations
+        run: yarn tsc:full
+
+      - name: test
+        run: yarn backstage-cli repo test --maxWorkers=3 --workerIdleMemoryLimit=1300M --success-cache
+        env:
+          BACKSTAGE_TEST_DISABLE_DOCKER: 1
+
+      # credit: https://github.com/appleboy/discord-action/issues/3#issuecomment-731426861
+      - name: Discord notification
+        if: ${{ failure() }}
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          $MESSAGE=@"
+          {\"content\": \"Windows master build failed https://github.com/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID\"}
+          "@
+          C:\msys64\usr\bin\curl.exe -i -H "Accept: application/json" -H "Content-Type:application/json" -X POST $env:DISCORD_WEBHOOK --data $MESSAGE

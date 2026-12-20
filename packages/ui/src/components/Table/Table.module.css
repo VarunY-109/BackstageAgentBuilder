@@ -1,0 +1,286 @@
+/*
+ * Copyright 2025 The Backstage Authors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+@layer tokens, base, components, theme, utilities;
+
+@layer components {
+  .bui-TableWrapper {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bui-TableResizableContainer {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .bui-TableScrollContainer {
+    overflow: auto;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .bui-Table {
+    /* Establishes containing block for react-aria's absolutely positioned hidden checkbox inputs, preventing them from escaping to a distant ancestor and creating phantom scroll height. */
+    position: relative;
+    width: 100%;
+    caption-side: bottom;
+    border-collapse: collapse;
+    table-layout: fixed;
+    transition: opacity 0.2s ease-in-out;
+
+    &[data-stale='true'],
+    &[data-ispending='true'] {
+      opacity: 0.6;
+    }
+  }
+
+  .bui-TableHeader {
+    border-bottom: 1px solid var(--bui-border-2);
+    transition: color 0.2s ease-in-out;
+  }
+
+  .bui-TableHead {
+    text-align: left;
+    padding: var(--bui-space-3);
+    font-size: var(--bui-font-size-3);
+    line-height: 1.15;
+    color: var(--bui-fg-primary);
+  }
+
+  .bui-TableHeadSelection {
+    width: 40px;
+  }
+
+  .bui-TableHeadContent {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--bui-space-1);
+  }
+
+  .bui-TableHeadLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .bui-TableHeadSortButton {
+    cursor: pointer;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: var(--bui-fg-secondary);
+    /* Collapsed by default so the label can use the full column width. The
+       indicator only takes up space while the column header is hovered,
+       focused via keyboard, or actively sorted. The negative margin cancels
+       the flex gap of the head content while collapsed. */
+    width: 0;
+    margin-left: calc(-1 * var(--bui-space-1));
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.1s ease-in-out, width 0.1s ease-in-out,
+      margin-left 0.1s ease-in-out;
+
+    .bui-TableHead:hover &,
+    .bui-TableHead[data-focus-visible] &,
+    [data-sort-direction='ascending'] &,
+    [data-sort-direction='descending'] & {
+      width: 16px;
+      margin-left: 0;
+      opacity: 1;
+    }
+
+    & svg {
+      flex-shrink: 0;
+      transition: transform 0.1s ease-in-out;
+    }
+    [data-sort-direction='descending'] & svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  .bui-TableColumnResizer {
+    width: 1px;
+    height: 24px;
+    margin-block: -4px;
+    margin-inline-start: auto;
+    padding-inline: var(--bui-space-2);
+    margin-inline-end: calc(var(--bui-space-2) * -1);
+    flex: 0 0 auto;
+    touch-action: none;
+    box-sizing: content-box;
+    background-color: var(--bui-border-2);
+    background-clip: content-box;
+    cursor: col-resize;
+
+    &[data-hovered],
+    &[data-focus-visible],
+    &[data-resizing] {
+      background-color: var(--bui-border-1);
+    }
+
+    &[data-focus-visible] {
+      outline: 2px solid var(--bui-ring);
+      outline-offset: -2px;
+    }
+  }
+
+  .bui-TableBody {
+    color: var(--bui-fg-primary);
+  }
+
+  .bui-TableRow {
+    border-bottom: 1px solid var(--bui-border-2);
+    transition: color 0.2s ease-in-out;
+    cursor: default;
+
+    &:hover {
+      background-color: var(--bui-bg-neutral-1-hover);
+    }
+
+    &[data-selected] {
+      background-color: var(--bui-bg-neutral-1-pressed);
+    }
+
+    &[data-pressed] {
+      background-color: var(--bui-bg-neutral-1-pressed);
+    }
+
+    &[data-on-bg='neutral-1'] {
+      &:hover {
+        background-color: var(--bui-bg-neutral-2-hover);
+      }
+
+      &[data-selected] {
+        background-color: var(--bui-bg-neutral-2-pressed);
+      }
+
+      &[data-pressed] {
+        background-color: var(--bui-bg-neutral-2-pressed);
+      }
+
+      &[data-disabled] {
+        background-color: var(--bui-bg-neutral-2-disabled);
+      }
+    }
+
+    &[data-on-bg='neutral-2'] {
+      &:hover {
+        background-color: var(--bui-bg-neutral-3-hover);
+      }
+
+      &[data-selected] {
+        background-color: var(--bui-bg-neutral-3-pressed);
+      }
+
+      &[data-pressed] {
+        background-color: var(--bui-bg-neutral-3-pressed);
+      }
+
+      &[data-disabled] {
+        background-color: var(--bui-bg-neutral-3-disabled);
+      }
+    }
+
+    &[data-on-bg='neutral-3'] {
+      &:hover {
+        background-color: var(--bui-bg-neutral-4-hover);
+      }
+
+      &[data-selected] {
+        background-color: var(--bui-bg-neutral-4-pressed);
+      }
+
+      &[data-pressed] {
+        background-color: var(--bui-bg-neutral-4-pressed);
+      }
+
+      &[data-disabled] {
+        background-color: var(--bui-bg-neutral-4-disabled);
+      }
+    }
+
+    &[data-href],
+    &[data-selection-mode],
+    &[data-react-aria-pressable='true'] {
+      cursor: pointer;
+    }
+
+    &[data-disabled] {
+      background-color: var(--bui-bg-neutral-1-disabled);
+      cursor: not-allowed;
+    }
+  }
+
+  .bui-TableCell {
+    padding: var(--bui-space-3);
+    font-size: var(--bui-font-size-3);
+    font-family: var(--bui-font-regular);
+    font-weight: var(--bui-font-weight-regular);
+    line-height: 1.15;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .bui-TableCellSelection {
+    width: 40px;
+  }
+
+  .bui-TableCellContentWrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--bui-space-2);
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .bui-TableCellIcon,
+  .bui-TableCellIcon svg {
+    display: inline-flex;
+    align-items: center;
+    color: var(--bui-fg-primary);
+  }
+
+  .bui-TableCellContent {
+    display: flex;
+    flex-direction: column;
+    gap: var(--bui-space-0_5);
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    max-width: 100%;
+  }
+
+  .bui-TableCellContent > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .bui-TableCellProfile {
+    display: flex;
+    flex-direction: row;
+    gap: var(--bui-space-2);
+    align-items: center;
+  }
+}

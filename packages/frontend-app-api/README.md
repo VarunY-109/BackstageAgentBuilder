@@ -1,0 +1,9 @@
+# @backstage/frontend-app-api
+
+Part of the [new frontend system](https://backstage.io/docs/frontend-system/).
+
+This package provides the framework API used by Backstage frontend apps. It implements the design outlined in [RFC: Frontend System Evolution](https://github.com/backstage/backstage/issues/18372).
+
+## Documentation
+
+- [Backstage Documentation](https://backstage.io/docs)

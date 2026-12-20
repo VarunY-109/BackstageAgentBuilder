@@ -1,0 +1,52 @@
+name: Sync Snyk GitHub issues
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */4 * * *'
+
+jobs:
+  sync:
+    if: github.repository == 'backstage/backstage' # prevent running on forks
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@v2
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@v7
+
+      - name: Use node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          registry-url: https://registry.npmjs.org/ # Needed for auth
+
+      - name: Read node pin
+        id: node-pin
+        run: |-
+          pin=.node-version
+          [ -f .node-pin/.node-version ] && pin=.node-pin/.node-version
+          version=$(tr -d '[:space:]' < "$pin")
+          echo "label=${version%%.*}.x" >> "$GITHUB_OUTPUT"
+      - name: yarn install
+        uses: backstage/actions/yarn-install@v0.8.1
+        with:
+          cache-prefix: ${{ runner.os }}-v${{ steps.node-pin.outputs.label }}
+
+      - name: Create Snyk report
+        uses: snyk/actions/node@master
+        continue-on-error: true # Snyk CLI exits with error when vulnerabilities are found
+        with:
+          args: >
+            --yarn-workspaces
+            --org=backstage-dgh
+            --strict-out-of-sync=false
+            --json-file-output=snyk.json
+            --debug
+          json: true
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+          NODE_OPTIONS: --max-old-space-size=7168
