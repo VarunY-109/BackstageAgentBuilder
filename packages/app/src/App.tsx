@@ -15,6 +15,9 @@
  */
 
 import { createApp } from '@backstage/frontend-defaults';
+import { githubAuthApiRef } from '@backstage/core-plugin-api';
+import { SignInPage } from '@backstage/core-components';
+import { SignInPageBlueprint } from '@backstage/plugin-app-react';
 import { pagesPlugin } from './examples/pagesPlugin';
 import notFoundErrorPage from './examples/notFoundErrorPageExtension';
 import userSettingsPlugin from '@backstage/plugin-user-settings/alpha';
@@ -77,6 +80,30 @@ const notFoundErrorPageModule = createFrontendModule({
   extensions: [notFoundErrorPage],
 });
 
+const signInPage = SignInPageBlueprint.make({
+  params: {
+    loader: async () => props => (
+      <SignInPage
+        {...props}
+        providers={[
+          'guest',
+          {
+            id: 'github-auth-provider',
+            title: 'GitHub',
+            message: 'Sign in using GitHub',
+            apiRef: githubAuthApiRef,
+          },
+        ]}
+      />
+    ),
+  },
+});
+
+const signInPageModule = createFrontendModule({
+  pluginId: 'app',
+  extensions: [signInPage],
+});
+
 const collectedLegacyPlugins = convertLegacyAppRoot(
   <FlatRoutes>
     <Route path="/catalog-import" element={<CatalogImportPage />} />
@@ -93,6 +120,7 @@ const app = createApp({
     appVisualizerPlugin,
     kubernetesPlugin,
     notFoundErrorPageModule,
+    signInPageModule,
     appModuleNav,
     appModuleHome,
     appModuleScaffolder,
